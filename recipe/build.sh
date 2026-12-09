@@ -21,6 +21,14 @@ else
     uprefix="$PREFIX"
 fi
 
+configure_args=(
+    --prefix=$mprefix
+    --disable-static
+    --disable-dependency-tracking
+    --disable-selective-werror
+    --disable-silent-rules
+)
+
 # On Windows we need to regenerate the configure scripts.
 if [ -n "$CYGWIN_PREFIX" ] ; then
     am_version=1.16 # keep sync'ed with meta.yaml
@@ -41,14 +49,10 @@ if [ -n "$CYGWIN_PREFIX" ] ; then
     export LDFLAGS="$LDFLAGS -L$platlibs"
 fi
 
+# m2w64 v15 workaround: https://github.com/conda-forge/m2-binary-packages-feedstock/pull/29
+configure_args+=(--build=${CONDA_TOOLCHAIN_BUILD} --host=${CONDA_TOOLCHAIN_HOST})
+
 export PKG_CONFIG_LIBDIR=$uprefix/lib/pkgconfig:$uprefix/share/pkgconfig
-configure_args=(
-    --prefix=$mprefix
-    --disable-static
-    --disable-dependency-tracking
-    --disable-selective-werror
-    --disable-silent-rules
-)
 
 if [[  "${CONDA_BUILD_CROSS_COMPILATION:-}" == "1" ]]; then
     if [[ "${target_platform}" == osx-* ]]; then
